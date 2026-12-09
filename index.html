@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wilsonart Material Visualizer — Interactive Multi-Room Demo | Phúc Thành An × Wilsonart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --walnut:#784123;
+  --walnut-dark:#4F2813;
+  --yellow:#F5EB0A;
+  --wa-red:#C8102E;
+  --green:#166534;
+  --ink:#22160F;
+  --muted:#6D5D53;
+  --border:rgba(120,65,35,.15);
+  --font:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font);background:#15100d;color:var(--ink);}
+
+.app{display:flex;width:100vw;height:100vh;}
+
+/* --- LEFT SIDEBAR --- */
+.sidebar{
+  width:385px;flex:none;background:#fff;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:12;box-shadow:6px 0 28px rgba(0,0,0,.18);
+}
+.sb-header{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px;}
+.sb-logos{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.sb-logos img.pta{height:28px;width:auto;object-fit:contain;}
+.sb-logos img.wa{height:26px;width:auto;object-fit:contain;}
+.sb-sep{width:1px;height:22px;background:rgba(120,65,35,.22);}
+
+/* Room Selector Grid */
+.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.room-btn{
+  border:1.5px solid var(--border);background:#FAF9F7;border-radius:8px;padding:6px;
+  cursor:pointer;font-family:inherit;text-align:center;transition:all .16s;
+}
+.room-btn:hover{border-color:var(--walnut);}
+.room-btn.active{border-color:var(--walnut);background:#FFFCE6;box-shadow:0 2px 8px rgba(120,65,35,.12);}
+.room-btn img{width:100%;height:42px;object-fit:cover;border-radius:5px;display:block;margin-bottom:4px;}
+.room-btn span{font-size:11px;font-weight:800;color:var(--ink);display:block;line-height:1.2;}
+
+/* Recommendation Banner */
+.rec-box{
+  background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid var(--green);
+  border-radius:8px;padding:9px 11px;font-size:11.5px;line-height:1.4;color:#14532D;
+}
+.rec-box.compact{background:#EFF6FF;border-color:#BFDBFE;border-left-color:#1D4ED8;color:#1E3A8A;}
+.rec-tag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;display:block;}
+
+.sb-scroll{flex:1;overflow-y:auto;padding:12px 18px;display:flex;flex-direction:column;gap:13px;}
+.sec-title{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+
+/* Zone buttons */
+.zone-list{display:flex;flex-direction:column;gap:6px;}
+.zone-btn{
+  display:flex;align-items:center;justify-content:space-between;padding:8px 11px;
+  border:1.5px solid var(--border);border-radius:8px;background:#FAF9F7;cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:700;color:var(--ink);transition:all .16s;text-align:left;
+}
+.zone-btn:hover{border-color:var(--walnut);}
+.zone-btn.active{border-color:var(--walnut);background:#FFFCE6;color:var(--walnut-dark);}
+.zone-right{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--muted);}
+.zone-chip{width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.22);flex:none;background-size:cover;}
+.mat-pill{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px;text-transform:uppercase;display:inline-block;margin-top:2px;}
+.mat-pill.lam{background:#FEF3C7;color:#92400E;}
+.mat-pill.cmp{background:#DBEAFE;color:#1E40AF;}
+
+/* Filter pills */
+.filter-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.f-pill{
+  border:1px solid var(--border);background:#FAF9F7;color:var(--muted);
+  padding:4px 9px;border-radius:99px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+}
+.f-pill.active{background:var(--walnut);color:#fff;border-color:var(--walnut);}
+
+/* Swatch Grid */
+.swatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.swatch{
+  border:2px solid var(--border);border-radius:8px;overflow:hidden;background:#fff;
+  cursor:pointer;transition:all .16s;text-align:left;font-family:inherit;padding:0;
+}
+.swatch:hover{transform:translateY(-1px);border-color:var(--walnut);}
+.swatch.active{border-color:var(--walnut);box-shadow:0 0 0 2px var(--yellow);}
+.swatch-img{width:100%;height:50px;display:block;object-fit:cover;}
+.swatch-info{padding:6px 8px;}
+.swatch-code{font-size:10px;font-weight:800;color:var(--wa-red);}
+.swatch-name{font-size:11.5px;font-weight:700;color:var(--ink);margin-top:2px;line-height:1.2;}
+
+.sb-footer{padding:12px 18px;border-top:1px solid var(--border);background:#FAF9F7;display:flex;gap:8px;}
+.btn-reset{
+  padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink);
+  font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+.btn-share{
+  flex:1;padding:10px 14px;border:none;border-radius:8px;background:var(--walnut);color:#fff;
+  font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.btn-share:hover{background:var(--wa-red);}
+
+/* --- MAIN PHOTOREALISTIC VIEWPORT --- */
+.viewport{
+  flex:1;position:relative;overflow:hidden;background:#120d0a;user-select:none;
+  display:flex;align-items:center;justify-content:center;
+}
+.room-stage{
+  position:relative;width:100%;aspect-ratio:1376/768;max-height:100%;
+  transition:transform .26s cubic-bezier(.2,.7,.2,1), filter .3s ease;
+  transform-origin:center center;overflow:hidden;
+  isolation:isolate;
+}
+.room-stage.light-neutral{filter:contrast(1.02) saturate(.96) brightness(.97);}
+.room-stage.light-warm{filter:sepia(.18) saturate(1.12) brightness(.90) contrast(1.05);}
+
+.split-line{
+  position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;z-index:8;
+  box-shadow:0 0 18px rgba(0,0,0,.65);cursor:ew-resize;display:none;
+}
+.split-line.show{display:block;}
+.split-handle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:44px;height:44px;border-radius:50%;background:var(--yellow);color:var(--walnut-dark);
+  border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
+}
+.split-badge{
+  position:absolute;top:68px;z-index:9;background:rgba(24,15,10,.82);color:#fff;
+  padding:6px 12px;border-radius:6px;font-size:11.5px;font-weight:700;display:none;pointer-events:none;
+}
+.split-badge.show{display:block;}
+.split-badge.left{left:20px;border-left:3px solid #ddd;}
+.split-badge.right{right:20px;border-right:3px solid var(--yellow);}
+
+.room-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;}
+
+/* TRUE MULTIPLY ON SVG ELEMENT ITSELF — keeps every black handle, hinge, chair leg & shadow 100% jet black! */
+svg.room-svg{
+  position:absolute;inset:0;width:100%;height:100%;z-index:3;
+  mix-blend-mode:multiply;
+  pointer-events:none;
+}
+svg.room-hit-svg{
+  position:absolute;inset:0;width:100%;height:100%;z-index:4;
+}
+.zone-hit{cursor:pointer;}
+
+/* Floating HUD */
+.vp-top{
+  position:absolute;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;z-index:9;pointer-events:none;
+}
+.vp-pill{
+  pointer-events:auto;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);
+  padding:8px 16px;border-radius:99px;font-size:12px;font-weight:700;color:var(--walnut-dark);
+  box-shadow:0 6px 20px rgba(0,0,0,.22);display:inline-flex;align-items:center;gap:8px;
+}
+.vp-pill .live-dot{width:8px;height:8px;border-radius:50%;background:#1CA654;}
+.vp-cobrand{
+  pointer-events:auto;background:rgba(255,255,255,.95);padding:6px 14px;border-radius:8px;
+  display:inline-flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.22);
+}
+.vp-cobrand img{height:22px;width:auto;object-fit:contain;}
+.vp-cobrand .s{width:1px;height:18px;background:rgba(120,65,35,.25);}
+
+.hint-bar{
+  position:absolute;bottom:68px;left:50%;transform:translateX(-50%);z-index:9;
+  background:rgba(24,15,10,.72);color:#fff;font-size:11.5px;font-weight:600;padding:5px 14px;border-radius:99px;pointer-events:none;
+}
+
+.vp-controls{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;
+  display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;
+  background:rgba(24,15,10,.88);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+.ctrl-btn{
+  border:none;background:rgba(255,255,255,.13);color:#fff;font-family:inherit;font-size:12px;font-weight:600;
+  padding:7px 13px;border-radius:99px;cursor:pointer;transition:all .16s;white-space:nowrap;
+}
+.ctrl-btn:hover{background:rgba(255,255,255,.25);}
+.ctrl-btn.active{background:var(--yellow);color:var(--walnut-dark);font-weight:800;}
+.ctrl-sep{width:1px;height:18px;background:rgba(255,255,255,.22);}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(18,11,7,.72);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:50;
+}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;width:520px;max-width:92vw;border-radius:12px;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.45);}
+.modal h3{font-size:18px;font-weight:800;color:var(--walnut);margin-bottom:6px;}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.45;}
+.summary-box{background:#FAF8F6;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.65;margin-bottom:16px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+.m-btn{padding:10px 16px;border-radius:6px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.m-btn.sec{background:#EEE;color:var(--ink);}
+.m-btn.pri{background:var(--wa-red);color:#fff;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="sb-logos">
+        <img class="pta" src="assets/logo-pta.png" alt="Phúc Thành An">
+        <span class="sb-sep"></span>
+        <img class="wa" src="assets/logo-wilsonart-aica.png" alt="Wilsonart AICA">
+      </div>
+      <div>
+        <div class="sec-title" style="margin-bottom:5px;">1. Select Application Space</div>
+        <div class="room-grid" id="roomGrid">
+          <button class="room-btn active" data-room="kitchen">
+            <img src="assets/demo-room-sand-purecore.jpg" alt="Kitchen">
+            <span>Kitchen</span>
+          </button>
+          <button class="room-btn" data-room="bathroom">
+            <img src="assets/demo-room-bathroom.jpg" alt="Bathroom / WC">
+            <span>Bathroom / WC</span>
+          </button>
+          <button class="room-btn" data-room="bedroom">
+            <img src="assets/demo-room-bedroom.jpg" alt="Bedroom">
+            <span>Bedroom</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-scroll">
+      <div class="rec-box" id="recBox"></div>
+
+      <div>
+        <div class="sec-title"><span>2. Select Surface Zone (or click on room)</span></div>
+        <div class="zone-list" id="zoneList"></div>
+      </div>
+
+      <div>
+        <div class="sec-title"><span>3. Select Wilsonart Decor &amp; Finish</span></div>
+        <div class="filter-row" id="filterRow">
+          <button class="f-pill active" data-cat="all">All</button>
+          <button class="f-pill" data-cat="wood">Woodgrain</button>
+          <button class="f-pill" data-cat="solid">Solid Matte</button>
+          <button class="f-pill" data-cat="stone">Stone / PureCore</button>
+        </div>
+        <div class="swatch-grid" id="swatchGrid"></div>
+      </div>
+    </div>
+
+    <div class="sb-footer">
+      <button class="btn-reset" id="resetBtn">Reset</button>
+      <button class="btn-share" id="shareBtn">Export Material Spec</button>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="viewport" id="viewport">
+    <div class="vp-top">
+      <div class="vp-pill">
+        <span class="live-dot"></span>
+        <span id="statusPill">Kitchen · Select a Wilsonart decor from the left panel</span>
+      </div>
+      <div class="vp-cobrand">
+        <img src="assets/logo-pta.png" alt="PTA"><span class="s"></span>
+        <img src="assets/logo-wilsonart-aica.png" alt="Wilsonart">
+      </div>
+    </div>
+
+    <div class="split-badge left" id="badgeBefore">LEFT: ORIGINAL FINISH</div>
+    <div class="split-badge right" id="badgeAfter">RIGHT: SELECTED WILSONART DECOR</div>
+
+    <div class="room-stage" id="roomStage">
+      <img class="room-img" id="roomImg" src="assets/demo-room-sand-purecore.jpg" alt="Wilsonart Room Visualizer">
+      <svg class="room-svg" id="roomSvg" viewBox="0 0 1376 768" preserveAspectRatio="none"></svg>
+      <svg class="room-hit-svg" id="roomHitSvg" viewBox="0 0 1376 768" preserveAspectRatio="none"></svg>
+      <div class="split-line" id="splitLine"><div class="split-handle">↔</div></div>
+    </div>
+
+    <div class="hint-bar" id="hintBar">Click directly on Cabinets, Island, WC Partitions, or Wardrobe in the scene to swap finishes</div>
+
+    <div class="vp-controls">
+      <button class="ctrl-btn active" data-zoom="1">Full View (1×)</button>
+      <button class="ctrl-btn" data-zoom="1.35">Close-up (1.35×)</button>
+      <button class="ctrl-btn" data-zoom="1.75">Grain Detail (1.75×)</button>
+      <div class="ctrl-sep"></div>
+      <button class="ctrl-btn" id="splitBtn">◫ Before / After Split</button>
+      <button class="ctrl-btn" id="lightBtn">☀ 5500K Daylight</button>
+    </div>
+  </main>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-bg" id="shareModal">
+  <div class="modal">
+    <h3>Phúc Thành An × Wilsonart Material Spec</h3>
+    <p>Copy the selected Wilsonart decor codes and room recommendations to share directly with architects or clients:</p>
+    <div class="summary-box" id="summaryBox"></div>
+    <div class="modal-actions">
+      <button class="m-btn sec" id="closeModal">Close</button>
+      <button class="m-btn pri" id="copyBtn">Copy Spec Sheet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // --- 1. SEAMLESS MULTIPLY-CALIBRATED WILSONART TEXTURES (ZERO SEAMS, TRUE BLACK HARDWARE) ---
+  function genWood(base, dark, light){
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = base; ctx.fillRect(0,0,1024,576);
+    for(let i=0;i<520;i++){
+      ctx.fillStyle = i%3===0 ? light : dark;
+      ctx.globalAlpha = 0.06 + Math.random()*0.11;
+      ctx.fillRect(Math.random()*1024, 0, 1 + Math.random()*3.5, 576);
+    }
+    ctx.globalAlpha = 0.09; ctx.strokeStyle = dark;
+    for(let k=0;k<36;k++){
+      ctx.lineWidth = 1 + Math.random()*1.5;
+      ctx.beginPath(); const x = (k/36)*1024;
+      ctx.moveTo(x, 0); ctx.bezierCurveTo(x+18, 190, x-16, 380, x+8, 576); ctx.stroke();
+    }
+    return c.toDataURL();
+  }
+  function genStone(base, vein){
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = base; ctx.fillRect(0,0,1024,576);
+    for(let i=0;i<20;i++){
+      ctx.strokeStyle = vein; ctx.lineWidth = 0.8 + Math.random()*2.2; ctx.globalAlpha = 0.1 + Math.random()*0.14;
+      ctx.beginPath(); let x = Math.random()*1024, y = 0; ctx.moveTo(x, y);
+      for(let s=1;s<=7;s++){ x += (Math.random()-0.38)*110; y = (s/7)*576; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    return c.toDataURL();
+  }
+  function genSolid(base){
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = base; ctx.fillRect(0,0,256,256);
+    return c.toDataURL();
+  }
+
+  const MATERIALS = [
+    { id:'orig', code:'DEFAULT', name:'Original Base', cat:'solid', isOrig:true, url:genSolid('#D8D0C4') },
+    { id:'walnut', code:'WA 4803', name:'Ossola Walnut', cat:'wood', url:genWood('#966647','#5C371F','#B8896A') },
+    { id:'oak', code:'WA 4799', name:'Natural Texan Oak', cat:'wood', url:genWood('#E3C7A1','#BA966A','#F5E2C6') },
+    { id:'teak', code:'WA 8218', name:'Smoked Teak', cat:'wood', url:genWood('#785B48','#473224','#9A7D68') },
+    { id:'ash', code:'WA 7996', name:'Nordic Light Ash', cat:'wood', url:genWood('#EFE4D4','#CFC0AA','#FAF4EB') },
+    { id:'charcoal', code:'WA 15504', name:'Charcoal Traceless', cat:'solid', url:genSolid('#595D63') },
+    { id:'olive', code:'WA 15510', name:'Deep Olive Matte', cat:'solid', url:genSolid('#6D8276') },
+    { id:'navy', code:'WA 15512', name:'Navy Slate Matte', cat:'solid', url:genSolid('#576C88') },
+    { id:'terracotta', code:'WA D495', name:'Warm Terracotta', cat:'solid', url:genSolid('#C98970') },
+    { id:'purecore', code:'WA P102', name:'PureCore Warm Grey', cat:'stone', url:genSolid('#B6B2AB') },
+    { id:'calacatta', code:'WA 1879', name:'Calacatta Marble', cat:'stone', url:genStone('#F8F7F4','#B5AFA6') },
+    { id:'nero', code:'WA 1885', name:'Nero Marquina', cat:'stone', url:genStone('#4A4C52','#E4E0D8') }
+  ];
+  const matById = {};
+  MATERIALS.forEach(m => matById[m.id] = m);
+
+  // --- 2. EXACT 1376x768 PIXEL-VERIFIED ROOMS ---
+  const ROOMS = {
+    kitchen: {
+      name: 'Kitchen',
+      img: 'assets/demo-room-sand-purecore.jpg',
+      recClass: '',
+      recTitle: 'WILSONART RECOMMENDATION · LAMINATE + PURECORE',
+      recText: 'Recommended for kitchens: <strong>Wilsonart HPL Laminate</strong> (heat &amp; scratch resistant, easy clean) paired with <strong>PureCore solid-color-core</strong> for seamless edges.',
+      zones: [
+        {
+          id: 'cabinets', name: 'Kitchen & Tall Cabinets', productType: 'Laminate', badgeClass: 'lam',
+          maskCutouts: `<ellipse cx="451" cy="400" rx="34" ry="30" fill="black"/>`,
+          shapes: `
+            <rect x="285" y="70" width="231" height="352"/>
+            <rect x="285" y="422" width="60" height="24"/>
+            <rect x="516" y="79" width="439" height="213"/>
+            <rect x="955" y="70" width="119" height="226"/>
+            <rect x="1074" y="70" width="114" height="360"/>
+            <rect x="1114" y="430" width="74" height="114"/>
+            <polygon points="1244,18 1376,0 1376,664 1244,598"/>
+          `
+        },
+        {
+          id: 'island', name: 'Center Kitchen Island', productType: 'Laminate / PureCore', badgeClass: 'lam',
+          maskCutouts: `
+            <rect x="369" y="473" width="128" height="83" rx="24" fill="black"/>
+            <rect x="558" y="473" width="120" height="83" rx="24" fill="black"/>
+            <polygon points="498,456 572,456 556,518 494,500" fill="black"/>
+          `,
+          shapes: `
+            <rect x="295" y="458" width="819" height="219"/>
+            <rect x="295" y="677" width="18" height="25"/>
+            <rect x="1096" y="677" width="18" height="25"/>
+          `
+        },
+        {
+          id: 'backsplash', name: 'Kitchen Backsplash', productType: 'Laminate', badgeClass: 'lam',
+          maskCutouts: ``,
+          shapes: `<rect x="527" y="293" width="417" height="110"/>`
+        }
+      ]
+    },
+    bathroom: {
+      name: 'Bathroom / Commercial WC',
+      img: 'assets/demo-room-bathroom.jpg',
+      recClass: 'compact',
+      recTitle: 'WILSONART RECOMMENDATION · COMPACT HPL (100% WATERPROOF)',
+      recText: 'Wet environments require <strong>Wilsonart Compact HPL</strong> (solid phenolic core, 100% waterproof, hygienic &amp; impact resistant) for WC partitions and vanity units.',
+      zones: [
+        {
+          id: 'partitions', name: 'WC Partitions & Doors', productType: 'Compact HPL', badgeClass: 'cmp',
+          maskCutouts: ``,
+          shapes: `
+            <rect x="689" y="28" width="61" height="682"/>
+            <rect x="752" y="120" width="195" height="556"/>
+            <rect x="949" y="28" width="96" height="682"/>
+            <rect x="1047" y="120" width="197" height="556"/>
+            <rect x="1246" y="28" width="53" height="682"/>
+          `
+        },
+        {
+          id: 'vanity', name: 'Floating Vanity Cabinet', productType: 'Compact HPL', badgeClass: 'cmp',
+          maskCutouts: ``,
+          shapes: `<rect x="79" y="514" width="582" height="105"/>`
+        }
+      ]
+    },
+    bedroom: {
+      name: 'Bedroom',
+      img: 'assets/demo-room-bedroom.jpg',
+      recClass: '',
+      recTitle: 'WILSONART RECOMMENDATION · WOODGRAIN & TRACELESS MATTE',
+      recText: 'Recommended for bedrooms: <strong>Warm Woodgrain Laminate</strong> &amp; <strong>Traceless Anti-Fingerprint Matte</strong> for full-height wardrobes and feature headboard walls.',
+      zones: [
+        {
+          id: 'wardrobe', name: 'Full-Height Wardrobe', productType: 'Laminate', badgeClass: 'lam',
+          maskCutouts: ``,
+          shapes: `<polygon points="1025,173 1294,0 1336,0 1336,744 1025,576"/>`
+        },
+        {
+          id: 'headboard', name: 'Feature Headboard Wall', productType: 'Laminate', badgeClass: 'lam',
+          maskCutouts: `
+            <rect x="524" y="432" width="326" height="150" rx="6" fill="black"/>
+            <rect x="400" y="511" width="124" height="68" fill="black"/>
+            <rect x="850" y="511" width="124" height="68" fill="black"/>
+            <polygon points="436,435 473,435 486,471 422,471" fill="black"/>
+            <ellipse cx="454" cy="494" rx="16" ry="20" fill="black"/>
+          `,
+          shapes: `<rect x="413" y="213" width="550" height="364"/>`
+        }
+      ]
+    }
+  };
+
+  // --- 3. STATE & RENDER ---
+  let currentRoom = 'kitchen';
+  let activeZoneId = 'cabinets';
+  let activeCat = 'all';
+  let zoom = 1;
+
+  const zoneState = {
+    kitchen: { cabinets:'orig', island:'orig', backsplash:'orig' },
+    bathroom: { partitions:'orig', vanity:'orig' },
+    bedroom: { wardrobe:'orig', headboard:'orig' }
+  };
+
+  const roomImg = document.getElementById('roomImg');
+  const roomSvg = document.getElementById('roomSvg');
+  const roomHitSvg = document.getElementById('roomHitSvg');
+  const recBox = document.getElementById('recBox');
+  const zoneList = document.getElementById('zoneList');
+  const swatchGrid = document.getElementById('swatchGrid');
+  const statusPill = document.getElementById('statusPill');
+  const roomStage = document.getElementById('roomStage');
+
+  function buildRoomSvg(){
+    const room = ROOMS[currentRoom];
+    let defs = '', groups = '', hits = '';
+    room.zones.forEach(z => {
+      const mat = matById[zoneState[currentRoom][z.id]];
+      defs += `
+        <mask id="mask-${z.id}"><rect x="0" y="0" width="1376" height="768" fill="white"/>${z.maskCutouts}</mask>
+        <clipPath id="clip-${z.id}">${z.shapes}</clipPath>
+      `;
+      groups += `
+        <g id="grp-${z.id}" clip-path="url(#clip-${z.id})" mask="url(#mask-${z.id})" opacity="${mat.isOrig ? 0 : 1}">
+          <image id="img-${z.id}" href="${mat.url}" x="0" y="0" width="1376" height="768" preserveAspectRatio="none"/>
+        </g>
+      `;
+      hits += `<g class="zone-hit" data-zone="${z.id}" mask="url(#mask-${z.id})" fill="transparent">${z.shapes}</g>`;
+    });
+    roomSvg.innerHTML = `<defs>${defs}</defs>${groups}`;
+    roomHitSvg.innerHTML = `<defs>${defs}</defs>${hits}`;
+    roomHitSvg.querySelectorAll('.zone-hit').forEach(el => {
+      el.addEventListener('click', () => selectZone(el.dataset.zone));
+    });
+  }
+
+  function renderZones(){
+    const room = ROOMS[currentRoom];
+    zoneList.innerHTML = '';
+    room.zones.forEach(z => {
+      const mat = matById[zoneState[currentRoom][z.id]];
+      const btn = document.createElement('button');
+      btn.className = 'zone-btn' + (activeZoneId === z.id ? ' active' : '');
+      btn.innerHTML = `
+        <div><div>${z.name}</div><span class="mat-pill ${z.badgeClass}">${z.productType}</span></div>
+        <span class="zone-right"><span>${mat.name}</span><span class="zone-chip" style="background-image:url(${mat.url})"></span></span>
+      `;
+      btn.onclick = () => selectZone(z.id);
+      zoneList.appendChild(btn);
+    });
+  }
+
+  function renderSwatches(){
+    swatchGrid.innerHTML = '';
+    const curr = zoneState[currentRoom][activeZoneId];
+    MATERIALS.filter(m => activeCat === 'all' || m.cat === activeCat).forEach(m => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch' + (curr === m.id ? ' active' : '');
+      btn.innerHTML = `
+        <img class="swatch-img" src="${m.url}" alt="${m.name}">
+        <div class="swatch-info"><div class="swatch-code">${m.code}</div><div class="swatch-name">${m.name}</div></div>
+      `;
+      btn.onclick = () => applyMat(m.id);
+      swatchGrid.appendChild(btn);
+    });
+  }
+
+  function applyMat(matId){
+    zoneState[currentRoom][activeZoneId] = matId;
+    const mat = matById[matId];
+    const grp = document.getElementById('grp-' + activeZoneId);
+    const img = document.getElementById('img-' + activeZoneId);
+    if(grp && img){
+      img.setAttribute('href', mat.url);
+      grp.setAttribute('opacity', mat.isOrig ? '0' : '1');
+    }
+    const zObj = ROOMS[currentRoom].zones.find(x => x.id === activeZoneId);
+    statusPill.textContent = `${ROOMS[currentRoom].name} · ${zObj.name} → ${mat.code} ${mat.name} (${zObj.productType})`;
+    renderZones();
+    renderSwatches();
+  }
+
+  function selectZone(zId){
+    activeZoneId = zId;
+    const zObj = ROOMS[currentRoom].zones.find(x => x.id === zId);
+    statusPill.textContent = `${ROOMS[currentRoom].name} · Selected: ${zObj.name} (${zObj.productType})`;
+    renderZones();
+    renderSwatches();
+  }
+
+  function loadRoom(rk){
+    currentRoom = rk;
+    const room = ROOMS[rk];
+    activeZoneId = room.zones[0].id;
+    roomImg.src = room.img;
+    recBox.className = 'rec-box ' + room.recClass;
+    recBox.innerHTML = `<span class="rec-tag">${room.recTitle}</span>${room.recText}`;
+    document.querySelectorAll('.room-btn').forEach(b => b.classList.toggle('active', b.dataset.room === rk));
+    statusPill.textContent = `${room.name} · ${room.recTitle}`;
+    buildRoomSvg();
+    renderZones();
+    renderSwatches();
+  }
+
+  document.querySelectorAll('.room-btn').forEach(b => b.onclick = () => loadRoom(b.dataset.room));
+  document.querySelectorAll('.f-pill').forEach(p => {
+    p.onclick = () => {
+      activeCat = p.dataset.cat;
+      document.querySelectorAll('.f-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      renderSwatches();
+    };
+  });
+
+  // --- 4. INDUSTRY-STANDARD TOOLS: BEFORE/AFTER SPLIT SLIDER + 3 LIGHTING MODES + ZOOM ---
+  const splitLine = document.getElementById('splitLine');
+  const splitBtn = document.getElementById('splitBtn');
+  const badgeBefore = document.getElementById('badgeBefore');
+  const badgeAfter = document.getElementById('badgeAfter');
+  const hintBar = document.getElementById('hintBar');
+  let splitOn = false, splitPct = 50, draggingSplit = false;
+  let lightIdx = 0; // 0: Daylight 5500K, 1: Neutral 4000K, 2: Warm 3000K
+  const LIGHTS = [
+    { cls:'', label:'☀ 5500K Daylight' },
+    { cls:'light-neutral', label:'💡 4000K Neutral' },
+    { cls:'light-warm', label:'🌙 3000K Warm' }
+  ];
+
+  function updateSplitClip(){
+    if(splitOn){
+      roomSvg.style.clipPath = `inset(0 0 0 ${splitPct}%)`;
+      splitLine.style.left = splitPct + '%';
+    } else {
+      roomSvg.style.clipPath = 'none';
+    }
+  }
+
+  splitBtn.onclick = () => {
+    splitOn = !splitOn;
+    splitBtn.classList.toggle('active', splitOn);
+    splitLine.classList.toggle('show', splitOn);
+    badgeBefore.classList.toggle('show', splitOn);
+    badgeAfter.classList.toggle('show', splitOn);
+    hintBar.textContent = splitOn
+      ? 'Drag the vertical divider left or right to compare Original Finish vs Selected Wilsonart Decor'
+      : 'Click directly on Cabinets, Island, WC Partitions, or Wardrobe in the scene to swap finishes';
+    updateSplitClip();
+  };
+
+  splitLine.addEventListener('mousedown', () => draggingSplit = true);
+  window.addEventListener('mouseup', () => draggingSplit = false);
+  window.addEventListener('mousemove', e => {
+    if(!draggingSplit || !splitOn) return;
+    const rect = roomStage.getBoundingClientRect();
+    splitPct = Math.max(5, Math.min(95, ((e.clientX - rect.left)/rect.width)*100));
+    updateSplitClip();
+  });
+  splitLine.addEventListener('touchstart', () => draggingSplit = true);
+  window.addEventListener('touchend', () => draggingSplit = false);
+  window.addEventListener('touchmove', e => {
+    if(!draggingSplit || !splitOn || !e.touches[0]) return;
+    const rect = roomStage.getBoundingClientRect();
+    splitPct = Math.max(5, Math.min(95, ((e.touches[0].clientX - rect.left)/rect.width)*100));
+    updateSplitClip();
+  });
+
+  document.querySelectorAll('[data-zoom]').forEach(btn => {
+    btn.onclick = () => {
+      zoom = parseFloat(btn.dataset.zoom);
+      document.querySelectorAll('[data-zoom]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      roomStage.style.transform = `scale(${zoom})`;
+    };
+  });
+
+  document.getElementById('lightBtn').onclick = function(){
+    lightIdx = (lightIdx + 1) % LIGHTS.length;
+    roomStage.classList.remove('light-neutral','light-warm');
+    if(LIGHTS[lightIdx].cls) roomStage.classList.add(LIGHTS[lightIdx].cls);
+    this.textContent = LIGHTS[lightIdx].label;
+    this.classList.toggle('active', lightIdx !== 0);
+  };
+
+  document.getElementById('resetBtn').onclick = () => {
+    ROOMS[currentRoom].zones.forEach(z => zoneState[currentRoom][z.id] = 'orig');
+    if(splitOn) splitBtn.click();
+    buildRoomSvg(); renderZones(); renderSwatches();
+  };
+
+  // Share Modal
+  const modal = document.getElementById('shareModal');
+  let shareText = '';
+  document.getElementById('shareBtn').onclick = () => {
+    const room = ROOMS[currentRoom];
+    const lines = room.zones.map(z => {
+      const m = matById[zoneState[currentRoom][z.id]];
+      return `• ${z.name} [${z.productType}]: ${m.code} — ${m.name}`;
+    });
+    shareText = `Phúc Thành An × Wilsonart · ${room.name}\n${room.recTitle}\n` + lines.join('\n');
+    document.getElementById('summaryBox').innerHTML = `
+      <strong>Phúc Thành An × Wilsonart · ${room.name}</strong><br>
+      <span style="color:var(--wa-red);font-weight:700;">${room.recTitle}</span><br><br>
+      ${lines.join('<br>')}
+    `;
+    modal.classList.add('open');
+  };
+  document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
+  document.getElementById('copyBtn').onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(shareText);
+    document.getElementById('copyBtn').textContent = '✓ Copied!';
+    setTimeout(() => document.getElementById('copyBtn').textContent = 'Copy Spec Sheet', 1800);
+  };
+
+  loadRoom('kitchen');
+})();
+</script>
+</body>
+</html>
